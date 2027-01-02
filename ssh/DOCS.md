@@ -53,7 +53,7 @@ client uses the clipboard behavior of its own terminal instead.
 
 Remote SSH access from the network is disabled by default (See Network below). To connect using an SSH client, such as PuTTY or Linux terminal, you need to supply additional configuration for this app. To enable SSH connectivity, you need to:
 
-- Provide authentication credentials - a password or SSH key(s) under `ssh.authorized_keys` or `ssh.password`
+- Provide authentication credentials - a password or SSH key(s) under `ssh.authorized_keys`, `ssh.trusted_user_ca_keys`, or `ssh.password`
 - Specify which TCP port to bind to, on the Home Assistant host
 
 You can then connect to the port specified, using the configured username (default: `root`). Please note that enabling the SSH Server potentially makes your Home Assistant system less secure, as it might enable anyone on the internet to try to access your system. The security of your system also depends on your network set up, router settings, use of firewalls, etc. As a general recommendation, you should not activate this part of the app unless you understand the ramifications.
@@ -72,11 +72,13 @@ ssh:
   username: root
   password: ''
   authorized_keys: []
+  trusted_user_ca_keys: []
   sftp: false
   compatibility_mode: false
   allow_agent_forwarding: false
   allow_remote_port_forwarding: false
   allow_tcp_forwarding: false
+legacy_paths: true
 packages: []
 init_commands: []
 ```
@@ -103,6 +105,14 @@ Your **public keys** that you wish to accept for login. You can authorize multip
 
 If you get errors when adding your key, it is likely that the public key you're trying to add, contains characters that intervene with YAML syntax. Try enclosing your key in double quotes to avoid this issue.
 
+#### Option `ssh.trusted_user_ca_keys`
+
+Add one or more public keys of the SSH certificate authorities (CAs) you trust to use with authentication.
+
+Check out ["If you're not using SSH certificates you're doing SSH wrong"][ssh-certs] for information on what SSH certificates are, how to create them, and how they compare to regular public/private key pairs.
+
+**Note**: Ensure the keys are specified as a list and are in OpenSSH public key format.
+
 #### Option `ssh.sftp`
 
 Enables the SFTP subsystem. **Note**: SFTP only works when `ssh.username` is set to `root`.
@@ -123,9 +133,13 @@ Specifies whether remote port forwarding (`-R`) is permitted.
 
 Specifies whether TCP port forwarding (`-L -R` etc.) is permitted. **Note**: Enabling this lowers the security of your SSH server.
 
+### Option: `legacy_paths`
+
+Creates symlinks from the legacy paths (`addons/`, `addon_configs/`, `config/`) to the new paths matching Home Assistant's documentation and terminology (`local_apps/`, `app_configs/`, `homeassistant/`). Enabled by default so existing scripts keep working. Set it to `false` to remove the legacy symlinks.
+
 ### Option: `packages`
 
-Additional Alpine packages to install in the app container on startup. These are installed every time the app starts. If installation fails, a warning is logged but the app continues.
+Additional Alpine packages to install in the app container on startup. These are installed every time the app starts. If the network is not up yet when the app starts, the packages are installed in the background as soon as it is. If installation fails, a warning is logged but the app continues.
 
 The packages are installed using Alpine's package manager, so any package name
 from the [Alpine package index][alpine-packages] works. List the package names
@@ -225,6 +239,7 @@ In case you've found a bug, please [open an issue on our GitHub][issue].
 [discord]: https://www.home-assistant.io/join-chat
 [forum]: https://community.home-assistant.io
 [issue]: https://github.com/computeralex92/ha-ssh-fish/issues
+[ssh-certs]: https://smallstep.com/blog/use-ssh-certificates/
 [keygen-windows]: https://www.digitalocean.com/community/tutorials/how-to-create-ssh-keys-with-putty-to-connect-to-a-vps
 [keygen]: https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent
 [reddit]: https://reddit.com/r/homeassistant

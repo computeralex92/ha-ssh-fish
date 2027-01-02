@@ -3,7 +3,8 @@
 # ==============================================================================
 # Setup persistent user settings
 # ==============================================================================
-readonly DIRECTORIES=(addon_configs addons backup homeassistant media share ssl)
+readonly DIRECTORIES=(app_configs backup homeassistant local_apps media share ssl)
+readonly DIRECTORIES_LEGACY_MAP=(addons:local_apps addon_configs:app_configs config:homeassistant)
 
 # Persist fish shell history
 if ! bashio::fs.file_exists /data/.fish_history; then
@@ -44,10 +45,21 @@ for dir in "${DIRECTORIES[@]}"; do
         || bashio::log.warning "Failed linking common directory: ${dir}"
 done
 
-ln -sf "/homeassistant" "/config" \
-    || bashio::log.warning "Failed linking common directory: /config"
-ln -sf "/homeassistant" "${HOME}/config" \
-    || bashio::log.warning "Failed linking common directory: ${HOME}/config"
+# Legacy paths: keep the old locations working for backwards compatibility.
+# Enabled unless explicitly turned off, so existing installs keep working.
+if ! bashio::config.false 'legacy_paths'; then
+    for link in "${DIRECTORIES_LEGACY_MAP[@]}"; do
+        old="${link%%:*}"
+        new="${link#*:}"
+
+        ln -sf "/${new}" "/${old}" \
+            || bashio::log.warning "Failed linking legacy path: /${old}"
+        ln -sf "/${new}" "${HOME}/${old}" \
+            || bashio::log.warning "Failed linking legacy path: ${HOME}/${old}"
+    done
+else
+    bashio::log.notice 'Legacy paths have been disabled!'
+fi
 
 # Execute init commands
 if bashio::config.has_value 'init_commands'; then

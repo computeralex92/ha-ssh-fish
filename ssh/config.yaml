@@ -1,5 +1,5 @@
 ---
-version: 2.5.0
+version: 2.8.0
 slug: ssh-fish
 name: Terminal & SSH - Fish edition
 description: Allow logging in remotely to Home Assistant using SSH & Fish shell
@@ -17,9 +17,11 @@ init: false
 timeout: 20
 tmpfs: true
 journald: true
+privileged:
+  - NET_RAW
 map:
-  - addons:rw
-  - all_addon_configs:rw
+  - local_apps:rw
+  - all_app_configs:rw
   - backup:ro
   - homeassistant_config:rw
   - media:rw
@@ -34,11 +36,13 @@ options:
     username: root
     password: ""
     authorized_keys: []
+    trusted_user_ca_keys: []
     sftp: false
     compatibility_mode: false
     allow_agent_forwarding: false
     allow_remote_port_forwarding: false
     allow_tcp_forwarding: false
+  legacy_paths: true
   packages: []
   init_commands: []
 panel_icon: mdi:console
@@ -54,11 +58,14 @@ schema:
     password: password
     authorized_keys:
       - str
+    trusted_user_ca_keys:
+      - str
     sftp: bool
     compatibility_mode: bool
     allow_agent_forwarding: bool
     allow_remote_port_forwarding: bool
     allow_tcp_forwarding: bool
+  legacy_paths: bool
   packages:
     - str
   init_commands:

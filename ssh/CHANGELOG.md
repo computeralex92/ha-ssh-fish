@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.8.0
+
+- Update pinned Alpine packages for base image v22 (Alpine 3.25)
+- Switch Renovate to the native `apk` datasource for Dockerfile package pins
+- Add support for SSH certificate authentication via `ssh.trusted_user_ca_keys`
+- Rename app config paths to `local_apps`/`app_configs` and keep legacy paths behind `legacy_paths`
+- Retry custom package installation in the background when the network is not yet up
+- Request `NET_RAW` privilege for packet capture tools
+
 ## 2.5.0
 
 - Add `bind-tools` providing the `host`, `dig`, and `nslookup` commands

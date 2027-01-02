@@ -13,6 +13,7 @@ fi
 # Initialize variables for backward compat checks
 AUTHORIZED_KEYS=""
 PASSWORD=""
+readonly SSH_TRUSTED_USER_CA_KEYS_PATH=/etc/ssh/trusted_user_ca_keys
 
 # Sets up the users .ssh folder to be persistent
 if ! bashio::fs.directory_exists /data/.ssh; then
@@ -71,6 +72,20 @@ if bashio::config.true 'ssh.compatibility_mode'; then
     sed -i '/^KexAlgorithms /s/^/#/' /etc/ssh/sshd_config
 fi
 
+# Setup trusted user CA keys
+if bashio::config.has_value 'ssh.trusted_user_ca_keys'; then
+    bashio::log.info "Setup trusted user CA keys"
+    bashio::config 'ssh.trusted_user_ca_keys' > "${SSH_TRUSTED_USER_CA_KEYS_PATH}" \
+        || bashio::exit.nok 'Failed writing trusted user CA keys'
+
+    if ! ssh-keygen -l -f "${SSH_TRUSTED_USER_CA_KEYS_PATH}" > /dev/null; then
+        bashio::exit.nok 'No valid public keys found in ssh.trusted_user_ca_keys'
+    fi
+
+    printf '\nTrustedUserCAKeys %s\n' "${SSH_TRUSTED_USER_CA_KEYS_PATH}" >> /etc/ssh/sshd_config \
+        || bashio::exit.nok 'Failed configuring trusted user CA keys'
+fi
+
 # Warn about using the root user
 bashio::log.warning 'Logging in with "root" as the username, is security wise a bad idea!'
 bashio::log.warning 'Most attacks against SSH are attempts to login using the "root" username.'
@@ -87,18 +102,21 @@ if bashio::var.has_value "${AUTHORIZED_KEYS}"; then
 
     printf '%s\n' "${AUTHORIZED_KEYS}" > /data/.ssh/authorized_keys
     chmod 600 /data/.ssh/authorized_keys
+fi
 
-    # Unlock account with random password
-    NEWPASSWORD="$(pwgen -s 64 1)"
-    echo "root:${NEWPASSWORD}" | chpasswd 2> /dev/null \
-        || bashio::exit.nok 'Failed setting the password for the user account'
-elif bashio::var.has_value "${PASSWORD}"; then
+if bashio::var.has_value "${PASSWORD}"; then
     bashio::log.info "Setup password login"
 
     echo "root:${PASSWORD}" | chpasswd 2> /dev/null \
         || bashio::exit.nok 'Failed setting the password for the user account'
+elif bashio::var.has_value "${AUTHORIZED_KEYS}" \
+    || bashio::config.has_value 'ssh.trusted_user_ca_keys'; then
+    # Unlock account with random password
+    NEWPASSWORD="$(pwgen -s 64 1)"
+    echo "root:${NEWPASSWORD}" | chpasswd 2> /dev/null \
+        || bashio::exit.nok 'Failed setting the password for the user account'
 else
     bashio::log.warning "No SSH credentials configured!"
-    bashio::log.warning "Set ssh.authorized_keys or ssh.password to enable SSH login."
+    bashio::log.warning "Set ssh.authorized_keys, ssh.trusted_user_ca_keys or ssh.password to enable SSH login."
     bashio::log.warning "The SSH port is enabled but all login attempts will be rejected."
 fi
