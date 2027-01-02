@@ -1,29 +1,28 @@
 ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.1.0
-ARG ALPINE_TAG=3_24
 ARG HA_CLI_VERSION="6.2.0"
 FROM $BUILD_FROM
 
 # Setup base
 RUN apk add --no-cache \
-        bind-tools=9.20.30-r0 \
-        bottom=0.12.3-r0 \
-        bottom-fish-completion=0.12.3-r0 \
-        fish=4.6.0-r1 \
-        git=2.54.1-r0 \
+        bind-tools=9.20.30-r1 \
+        bottom=0.15.0-r0 \
+        bottom-fish-completion=0.15.0-r0 \
+        fish=4.8.1-r1 \
+        git=2.56.1-r0 \
         htop=3.5.3-r0 \
         libuv=1.52.1-r0 \
-        mosquitto-clients=2.1.2-r1 \
-        mtr=0.96-r2 \
+        mosquitto-clients=2.1.4-r0 \
+        mtr=0.96-r3 \
         ncdu=1.22-r2 \
-        ncurses=6.6_p20260516-r0 \
-        neovim=0.12.2-r0 \
-        nmap-ncat=7.99-r0 \
-        openssh=10.3_p1-r2 \
+        ncurses=6.6_p20261114-r0 \
+        neovim=0.12.2-r1 \
+        nmap-ncat=7.992-r0 \
+        openssh=10.6_p2-r0 \
         pwgen=2.08-r3 \
         rsync=3.5.2-r1 \
         screen=5.0.4-r0 \
-        tcpdump=4.99.6-r1 \
-        tmux=3.7c-r0 \
+        tcpdump=4.99.7-r0 \
+        tmux=3.8b-r0 \
         ttyd=1.7.7-r0 \
         wget=1.25.0-r3 \
     && ln -sf /usr/bin/nvim /usr/local/bin/vi \
@@ -40,7 +39,7 @@ RUN curl -Lso /usr/bin/ha \
         "https://github.com/home-assistant/cli/releases/download/${HA_CLI_VERSION}/ha_${BUILD_ARCH}" \
     && test -s /usr/bin/ha \
     && chmod a+x /usr/bin/ha \
-    && /usr/bin/ha completion fish > /usr/share/fish/completions/ha.fish
+    && /usr/bin/ha completion fish > /usr/share/fish/vendor_completions.d/ha.fish
 
 # SSH moduli hardening
 RUN awk '$5 >= 3071' /etc/ssh/moduli >/etc/ssh/moduli.safe \

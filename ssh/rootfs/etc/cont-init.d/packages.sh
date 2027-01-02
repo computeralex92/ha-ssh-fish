@@ -22,5 +22,18 @@ if apk update; then
             || bashio::log.warning "Failed installing ${package}"
     done
 else
-    bashio::log.warning "Failed updating Alpine package indexes, skipping..."
+    bashio::log.warning "Failed updating Alpine package indexes, is the network up?"
+    bashio::log.warning "Installing the custom packages in the background once it is."
+    (
+        until apk update > /dev/null 2>&1; do
+            sleep 30
+        done
+
+        for package in ${PACKAGES}; do
+            apk add "$package" \
+                || bashio::log.warning "Failed installing ${package}"
+        done
+
+        bashio::log.info "Finished installing the custom packages"
+    ) &
 fi
