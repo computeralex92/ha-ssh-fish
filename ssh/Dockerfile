@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.1.0
+ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.1.1
 ARG HA_CLI_VERSION="6.2.0"
 FROM $BUILD_FROM
 
